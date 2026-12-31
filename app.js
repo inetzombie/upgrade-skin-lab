@@ -248,6 +248,7 @@ function rebuildMask(time) {
     sdfA = new Float32Array(RW * RH); sdfB = new Float32Array(RW * RH);
     evalShape(S.shapeA, sdfA); evalShape(S.shapeB, sdfB);
     sdfKey = key;
+    mask = new Uint8Array(RW * RH);
   }
   const faceW = (S.shapeA === 'face' ? 1 - m : 0) + (S.shapeB === 'face' ? m : 0);
   const eyesOn = S.eyes && faceW > 0.02;
