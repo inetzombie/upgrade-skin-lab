@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b0d12">
+<title>UpGrade Skin Lab</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <h1>UpGrade <span>Skin Lab</span></h1>
+  <p class="tag">A shape is a mask. The skin is code that decides every pixel.</p>
+</header>
+
+<section class="stage" id="stage">
+  <div class="canvasWrap" id="canvasWrap">
+    <canvas id="view" width="320" height="320"></canvas>
+  </div>
+  <div class="stats" id="stats">
+    <div><b id="stFps">–</b><small>FPS</small></div>
+    <div><b id="stMs">–</b><small>ms/frame</small></div>
+    <div><b id="stPx">–</b><small>pixels/frame</small></div>
+    <div><b id="stIn">–</b><small>mask pixels</small></div>
+    <div><b id="stBe">–</b><small>backend</small></div>
+  </div>
+</section>
+
+<nav class="tabs" id="tabs">
+  <button data-tab="shape" class="on">Shape</button>
+  <button data-tab="skin">Skin</button>
+  <button data-tab="code">Code</button>
+  <button data-tab="data">Data</button>
+  <button data-tab="lab">Lab</button>
+</nav>
+
+<main>
+<section class="panel on" data-panel="shape">
+  <div class="row">
+    <label>Shape A<select id="shapeA"></select></label>
+    <label>Shape B<select id="shapeB"></select></label>
+  </div>
+  <label class="slider">Morph A → B <output id="morphOut">0%</output>
+    <input type="range" id="morph" min="0" max="100" value="0"></label>
+  <div class="row chips">
+    <label class="chk"><input type="checkbox" id="autoMorph"> Auto-morph loop</label>
+    <label class="chk"><input type="checkbox" id="eyes" checked> Glowing eyes</label>
+  </div>
+  <label class="slider">Size <output id="sizeOut"></output>
+    <input type="range" id="size" min="48" max="512" step="8" value="256"></label>
+  <fieldset id="drawBox">
+    <legend>Draw your own mask</legend>
+    <div class="row chips">
+      <label class="chk"><input type="checkbox" id="drawMode"> Draw mode (finger/mouse)</label>
+      <label class="chk"><input type="checkbox" id="erase"> Eraser</label>
+    </div>
+    <label class="slider">Brush <output id="brushOut">14</output>
+      <input type="range" id="brush" min="2" max="60" value="14"></label>
+    <div class="row">
+      <button id="clearDraw">Clear drawing</button>
+      <button id="copyShape">Start from current shape</button>
+    </div>
+    <p class="hint">Turn on draw mode, then paint on the picture above. Pick "Drawn" as Shape A or B to use it (it can morph with the others).</p>
+  </fieldset>
+</section>
+
+<section class="panel" data-panel="skin">
+  <label>Fill rule<select id="fillSel"></select></label>
+  <p class="hint" id="fillNote"></p>
+  <div class="row">
+    <label>Seed <input type="number" id="seed" value="1337" inputmode="numeric"></label>
+    <button id="reseed">New seed</button>
+    <button id="resetSim">Reset sand / Life</button>
+  </div>
+  <label class="slider">Animation speed <output id="speedOut">1.0×</output>
+    <input type="range" id="speed" min="0" max="300" value="100"></label>
+</section>
+
+<section class="panel" data-panel="code">
+  <div class="row chips">
+    <div class="seg" id="langSeg">
+      <button data-lang="js" class="on">JS fill()</button>
+      <button data-lang="glsl">GLSL fill()</button>
+    </div>
+    <label class="chk"><input type="checkbox" id="autoApply" checked> Hot reload</label>
+    <button id="applyCode">Apply</button>
+    <button id="resetCode">Reset to preset</button>
+  </div>
+  <p class="hint" id="codeHelp"></p>
+  <textarea id="editor" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off"></textarea>
+  <pre class="err" id="codeErr" hidden></pre>
+  <p class="ok" id="codeOk"></p>
+</section>
+
+<section class="panel" data-panel="data">
+  <label>Data source<select id="srcSel">
+    <option value="bits">Ones and zeros (seeded bits)</option>
+    <option value="wp">Bitcoin white paper excerpt (hex bytes)</option>
+    <option value="pi">Digits of pi (first 10,001 digits)</option>
+    <option value="self">This page's own source code</option>
+    <option value="file">A file you load (stays on your device)</option>
+    <option value="paste">Pasted text</option>
+  </select></label>
+  <p class="hint" id="srcInfo"></p>
+  <div class="row">
+    <label class="file">Load file<input type="file" id="fileIn"></label>
+  </div>
+  <label>Paste text<textarea id="pasteIn" rows="3" placeholder="Paste anything; its bytes become the skin data."></textarea></label>
+  <label class="slider">Data offset (shift the dataset) <output id="offOut">0</output>
+    <input type="range" id="dataOff" min="0" max="1000" value="0"></label>
+  <pre class="dump" id="dump"></pre>
+</section>
+
+<section class="panel" data-panel="lab">
+  <label>Backend<div class="seg" id="backendSeg">
+    <button data-be="2d" class="on">Canvas2D</button>
+    <button data-be="gl">WebGL</button>
+    <button data-be="low">Low-res ×N</button>
+  </div></label>
+  <p class="hint" id="beNote"></p>
+  <label class="slider" id="scaleWrap">Pixel scale (low-res) <output id="scaleOut">4×</output>
+    <input type="range" id="scale" min="1" max="8" value="4"></label>
+  <label>Frame cap<select id="cap">
+    <option value="15">15 fps</option>
+    <option value="30" selected>30 fps</option>
+    <option value="60">60 fps</option>
+  </select></label>
+  <div class="row">
+    <button id="benchBtn" class="primary">Run benchmark (~2 s each)</button>
+    <button id="benchStop">Stop</button>
+  </div>
+  <p class="hint" id="benchStatus">Benchmark runs every fill on every backend at the current size, shape and pixel scale, and records average ms per frame.</p>
+  <div class="tableWrap"><table id="benchTable"><thead></thead><tbody></tbody></table></div>
+  <h3>Which fills suit the GPU?</h3>
+  <ul class="notes" id="gpuNotes"></ul>
+  <h3>Saved results</h3>
+  <p class="hint">Results stay in this browser. Copy them to compare your phone with other devices.</p>
+  <button id="copyBench">Copy results as text</button>
+</section>
+</main>
+
+<footer>
+  <p>UpGrade Skin Lab · MIT · Runs entirely in your browser; loaded files never leave your device.</p>
+</footer>
+<script src="app.js"></script>
+</body>
+</html>
